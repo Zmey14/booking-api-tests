@@ -1,8 +1,8 @@
 import requests
 
 # def test_get_201():
-#     link = "https://restful-booker.herokuapp.com/booking"
-#     response = requests.get(link)
+#     url = "https://restful-booker.herokuapp.com/booking"
+#     response = requests.get(url)
 #     # response.status_code
 #     # response.text
 #     # response.json()
@@ -12,14 +12,15 @@ import requests
 
 #     assert response.status_code == 200
 
-def test_get():
-    link = "https://restful-booker.herokuapp.com/booking"
-    response = requests.get(link)
-    data = response.json()
-    for key in data:
-        assert "bookingid" in key
+def test_get_200_json_not_empty():
+    url = "https://restful-booker.herokuapp.com/booking"
+    response = requests.get(url)
     assert response.status_code == 200
-    assert response.text != None
+    data = response.json()
+    assert len(data) > 0
+    for booking in data:
+        assert "bookingid" in booking
+    
     
 
 

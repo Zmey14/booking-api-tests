@@ -29,3 +29,30 @@ def test_get_booking_by_id_returns_booking_detail():
     assert "checkout" in booking["bookingdates"]
 
 
+def test_create_and_check_post():
+
+    payload = {
+        "firstname": "Mikhail",
+        "lastname": "Tester",
+        "totalprice": 150,
+        "depositpaid": True,
+        "bookingdates": {
+            "checkin": "2026-12-20",
+            "checkout": "2026-12-25"
+        },
+        "additionalneeds": "Breakfast"
+    }
+    response = requests.post(
+        f"{BASE_URL}/booking",
+        json=payload,
+        headers={"Accept": "application/json"}
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert isinstance(data["bookingid"], int)
+    assert data["booking"] == payload
+    booking_id = data["bookingid"]
+    get_response = requests.get(f"{BASE_URL}/booking/{booking_id}")
+    assert get_response.status_code == 200
+    data_created = get_response.json()
+    assert payload == data_created

@@ -33,7 +33,7 @@ def test_create_and_check_post():
 
     payload = {
         "firstname": "Mikhail",
-        "lastname": "Tester",
+        "lastname": "Shumaher",
         "totalprice": 150,
         "depositpaid": True,
         "bookingdates": {
@@ -56,3 +56,37 @@ def test_create_and_check_post():
     assert get_response.status_code == 200
     data_created = get_response.json()
     assert payload == data_created
+
+
+def test_delete_booking_remresponse():
+    payload = {
+            "firstname": "Ivan",
+            "lastname": "Shumaher",
+            "totalprice": 667,
+            "depositpaid": True,
+            "bookingdates": {
+                "checkin": "2026-12-20",
+                "checkout": "2026-12-25"
+            },
+            "additionalneeds": "Breakfast"
+        }
+    response = requests.post(
+        f"{BASE_URL}/booking",
+        json=payload,
+        headers={"Accept": "application/json"}
+    )
+    assert response.status_code == 200
+
+    auth_response = requests.post(
+        f"{BASE_URL}/auth",
+        json={"username": "admin", "password": "password123"},
+    )
+    assert "token" in auth_response.json()
+    token = auth_response.json()["token"]
+    
+    booking_id = response.json()['bookingid']
+    delete_response = requests.delete(f"{BASE_URL}/booking/{booking_id}", headers={
+        "Cookie": f"token={token}"
+    })
+    assert delete_response.status_code == 201
+    assert requests.get(f"{BASE_URL}/booking/{booking_id}").status_code == 404

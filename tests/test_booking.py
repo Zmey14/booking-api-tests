@@ -1,9 +1,11 @@
 import requests
 
 
+BASE_URL = "https://restful-booker.herokuapp.com"
+
+
 def test_get_200_json_not_empty():
-    url = "https://restful-booker.herokuapp.com/booking"
-    response = requests.get(url)
+    response = requests.get(f"{BASE_URL}/booking")
     assert response.status_code == 200
     data = response.json()
     assert len(data) > 0
@@ -12,13 +14,12 @@ def test_get_200_json_not_empty():
 
 
 def test_get_booking_by_id_returns_booking_detail():
-    list_response = requests.get("https://restful-booker.herokuapp.com/booking")
+    list_response = requests.get(f"{BASE_URL}/booking")
     assert list_response.status_code == 200
     data = list_response.json()
     booking_id = data[0]["bookingid"] 
 
-    url = f"https://restful-booker.herokuapp.com/booking/{booking_id}"
-    response = requests.get(url)
+    response = requests.get(f"{BASE_URL}/booking/{booking_id}")
     assert response.status_code == 200
     booking = response.json()
     assert isinstance(booking["firstname"], str)

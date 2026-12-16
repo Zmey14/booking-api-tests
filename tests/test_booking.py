@@ -1,48 +1,10 @@
 import requests
-import pytest
 
+from config import BASE_URL
 
-BASE_URL = "https://restful-booker.herokuapp.com"
+# def test_something(token):        # pytest видит параметр token → вызывает фикстуру token()
+#     print(token)                  # здесь уже готовая строка токена
 
-
-@pytest.fixture
-def token():
-    response = requests.post(
-        f"{BASE_URL}/auth",
-        json={"username": "admin", "password": "password123"},
-    )
-    assert response.status_code == 200
-    assert "token" in response.json()
-    return response.json()["token"]
-
-
-def test_something(token):        # pytest видит параметр token → вызывает фикстуру token()
-    print(token)                  # здесь уже готовая строка токена
-
-
-@pytest.fixture
-def booking_id(token):
-    payload = {
-        "firstname": "Mikhail",
-        "lastname": "Shumaher",
-        "totalprice": 150,
-        "depositpaid": True,
-        "bookingdates": {
-            "checkin": "2026-12-20",
-            "checkout": "2026-12-25"
-        },
-        "additionalneeds": "Breakfast"
-    }
-    response = requests.post(
-        f"{BASE_URL}/booking", json=payload, headers={"Accept": "application/json"}
-    )
-    assert response.status_code == 200
-    created_id = response.json()["bookingid"]
-    print("создаю бронь")
-    yield created_id
-    print("удаляю бронь")
-    requests.delete(f"{BASE_URL}/booking/{created_id}",
-                    headers={"Cookie": f"{token}"})
 
 
 def test_get_200_json_not_empty():

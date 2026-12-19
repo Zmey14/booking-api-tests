@@ -27,7 +27,7 @@ def test_get_booking_by_id_returns_booking_detail(booking_id):
     assert "checkout" in booking["bookingdates"]
 
 
-def test_create_and_check_post(booking_payload):
+def test_create_and_check_post(booking_payload, cleanup_bookings):
     response = requests.post(
         f"{BASE_URL}/booking",
         json=booking_payload,
@@ -38,10 +38,12 @@ def test_create_and_check_post(booking_payload):
     assert isinstance(data["bookingid"], int)
     assert data["booking"] == booking_payload
     booking_id = data["bookingid"]
+    cleanup_bookings.append(booking_id)
     get_response = requests.get(f"{BASE_URL}/booking/{booking_id}")
     assert get_response.status_code == 200
     data_created = get_response.json()
     assert booking_payload == data_created
+
 
 
 def test_delete_booking_removes_it(token, booking_id):   

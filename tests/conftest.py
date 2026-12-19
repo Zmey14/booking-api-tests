@@ -45,5 +45,12 @@ def booking_id(token, booking_payload):
                     headers={"Cookie": f"token={token}"})
 
 
-
-
+@pytest.fixture
+def cleanup_bookings(token):
+    ids = []
+    yield ids                                   # тест получает этот список
+    for booking_id in ids:                      # после теста: удаляем всё, что тест туда положил
+        requests.delete(
+            f"{BASE_URL}/booking/{booking_id}",
+            headers={"Cookie": f"token={token}"},
+        )

@@ -63,9 +63,15 @@ def test_delete_with_invalid_token_returns_403_and_keeps_booking(booking_id: int
     assert get_response.status_code == 200
 
 
-@pytest.mark.parametrize("nonexistent_id", [999999, 0, -1, "abc"])
+@pytest.mark.parametrize("nonexistent_id", [999999, 0, -1])
 def test_get_nonexistent_booking_returns_404(client: BookingClient, nonexistent_id: int):
     response = client.get_booking(nonexistent_id)
+    assert response.status_code == 404
+
+
+@pytest.mark.parametrize("invalid_id", ["abc", "1.5"])
+def test_get_booking_with_invalid_id_returns_404(client: BookingClient, invalid_id: str):
+    response = client.get_booking(invalid_id) # type: ignore
     assert response.status_code == 404
 
 

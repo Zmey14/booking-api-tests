@@ -1,3 +1,5 @@
+import pytest
+
 from config import BASE_URL
 from booking_client import BookingClient
 
@@ -59,3 +61,20 @@ def test_delete_with_invalid_token_returns_403_and_keeps_booking(booking_id: int
     assert delete_response.status_code == 403
     get_response = client.get_booking(booking_id)
     assert get_response.status_code == 200
+
+
+@pytest.mark.parametrize("nonexistent_id", [999999, 0, -1, "abc"])
+def test_get_nonexistent_booking_returns_404(client: BookingClient, nonexistent_id: int):
+    response = client.get_booking(nonexistent_id)
+    assert response.status_code == 404
+
+
+@pytest.mark.parametrize("username, password", [
+    ("admin", "wrong"),
+    ("wrong", "password123"),
+    ("", ""),
+])
+def test_auth_with_bad_credentials_returns_no_token(client: BookingClient, username: str, password: str):
+    response = client.auth(username, password)
+    assert response.status_code == 200
+    assert "token" not in response.json()

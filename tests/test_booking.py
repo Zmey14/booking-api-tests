@@ -69,7 +69,12 @@ def test_get_nonexistent_booking_returns_404(client: BookingClient, nonexistent_
     assert response.status_code == 404
 
 
-@pytest.mark.parametrize("invalid_id", ["abc", "1.5"])
+@pytest.mark.parametrize("invalid_id", ["abc", 
+                                        pytest.param(
+                                            "1.5", 
+                                            marks=pytest.mark.xfail(reason="BUG: сервер отбрасывает дробную часть id", strict=True),
+                                                     ),
+])
 def test_get_booking_with_invalid_id_returns_404(client: BookingClient, invalid_id: str):
     response = client.get_booking(invalid_id) # type: ignore
     assert response.status_code == 404
@@ -79,7 +84,7 @@ def test_get_booking_with_invalid_id_returns_404(client: BookingClient, invalid_
     ("admin", "wrong"),
     ("wrong", "password123"),
     ("", ""),
-])
+], ids=["wrong-password", "wrong-username", "empty-credentials"])
 def test_auth_with_bad_credentials_returns_no_token(client: BookingClient, username: str, password: str):
     response = client.auth(username, password)
     assert response.status_code == 200

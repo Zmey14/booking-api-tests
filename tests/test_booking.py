@@ -91,16 +91,8 @@ def test_auth_with_bad_credentials_returns_no_token(client: BookingClient, usern
     assert "token" not in response.json()
 
 
-# Задача 1, лёгкая: позитивный тест авторизации
-# У нас много негативных тестов на /auth, но нет теста, что правильные данные работают.
-# Напиши тест, который через клиент авторизуется с admin / password123 и проверяет:
-# статус 200;
-# в ответе есть ключ token;
-# токен — это строка;
-# токен не пустой.
-# Что закрепляем: клиент, аннотации, isinstance, len, in.
-
-def test_auth_admin_get_200(client: BookingClient):
+def test_auth_with_valid_credentials_returns_token(client: BookingClient):
+    """Правильные логин и пароль возвращают непустой строковый токен."""
     response = client.auth("admin", "password123")
     assert response.status_code == 200
     data = response.json()

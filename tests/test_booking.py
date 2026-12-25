@@ -100,3 +100,23 @@ def test_auth_with_valid_credentials_returns_token(client: BookingClient):
     assert isinstance(data["token"], str)
     assert len(data["token"]) > 0
 
+
+
+@pytest.mark.parametrize("search_fields", [
+    ["firstname"],
+    ["lastname"],
+    ["firstname", "lastname"],
+], ids = ["by-firstname", "by-lastname", "by-both"])
+def test_look_for_booking_by_filter(client: BookingClient, booking_id: int, booking_payload: dict, search_fields: dict):
+    search_params = {}
+    print("запуск, поля:", search_fields)       # перед циклом
+    for field in search_fields:
+        search_params[field] = booking_payload[field]
+    print("  собрал:", search_params)            # после цикла
+    search_response = client.get_bookings(params=search_params)
+    assert search_response.status_code == 200
+    data = search_response.json()
+    ids = []
+    for booking in data:
+        ids.append(booking["bookingid"])
+    assert booking_id in ids
